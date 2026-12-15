@@ -4,7 +4,15 @@ import pathlib
 import base64
 import graphene
 from insuree.apps import InsureeConfig
-from insuree.services import validate_insuree_number, InsureeService, FamilyService, InsureePolicyService
+from insuree.services import (
+    validate_insuree_number,
+    InsureeService,
+    FamilyService,
+    InsureePolicyService,
+    normalize_family_head_relationships,
+    RELATION_HEAD_OF_FAMILY,
+    RELATION_SPOUSE,
+)
 
 from core.schema import OpenIMISMutation
 from django.contrib.auth.models import AnonymousUser
@@ -513,10 +521,12 @@ class SetFamilyHeadMutation(OpenIMISMutation):
             if prev_head:
                 prev_head.save_history()
                 prev_head.head = False
+            insuree.save_history()
+            normalize_family_head_relationships(prev_head, insuree)
+            if prev_head:
                 prev_head.save()
             family.head_insuree = insuree
             family.save()
-            insuree.save_history()
             insuree.head = True
             insuree.save()
             return None
@@ -550,6 +560,10 @@ class ChangeInsureeFamilyMutation(OpenIMISMutation):
             insuree = Insuree.objects.get(uuid=(data['insuree_uuid']))
             insuree.save_history()
             insuree.family = family
+            if family.head_insuree_id != insuree.id:
+                insuree.head = False
+                if insuree.relationship_id == RELATION_HEAD_OF_FAMILY:
+                    insuree.relationship_id = RELATION_SPOUSE
             insuree.save()
 
             if data['cancel_policies']:
