@@ -30,7 +30,6 @@ class Gender(models.Model):
 
 
 class InsureePhoto(core_models.VersionedModel):
-    row_scope = core_models.ParentScope("insuree")
     id = models.AutoField(db_column='PhotoID', primary_key=True)
     uuid = models.CharField(db_column='PhotoUUID',
                             max_length=36, default=uuid.uuid4, unique=True)
