@@ -302,10 +302,16 @@ class Query(ExportableQueryMixin, graphene.ObjectType):
     def resolve_family_members(self, info, **kwargs):
         if not info.context.user.has_perms(InsureeConfig.gql_query_insuree_family_members):
             raise PermissionDenied(_("unauthorized"))
-        family = Family.objects.get(Q(uuid=(kwargs.get('family_uuid'))))
+        # Récupérer la famille en passant par le scope géographique
+        family_queryset = Family.get_queryset(Family.objects.all(), info.context.user)
+        try:
+            family = family_queryset.get(uuid=kwargs.get('family_uuid'))
+        except Family.DoesNotExist:
+            return []   # ou lever une erreur, selon le comportement souhaité
+
         return Insuree.objects.filter(
             Q(family=family),
-            *filter_validity(**kwargs)
+            *Insuree.filter_validity(**kwargs)
         ).order_by('-head', 'dob')
 
     def resolve_educations(self, info, **kwargs):
