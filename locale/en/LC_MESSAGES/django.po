@@ -37,6 +37,9 @@ msgstr "User must be authenticated for this operation"
 msgid "insuree.mutation.failed_to_create_family"
 msgstr "Failed to create family"
 
+msgid "insuree.mutation.failed_to_update_family"
+msgstr "Failed to update family"
+
 #: insuree/gql_mutations.py:328 insuree/gql_mutations.py:357
 msgid "insuree.mutation.failed_to_delete_family"
 msgstr "Failed to delete family %(uuid)s"
@@ -94,11 +97,17 @@ msgstr "Insuree requires gender."
 msgid "insuree.validation.insuree_requires_status"
 msgstr "Insuree requires status."
 
-msgid "insuree.validation.worker_requires_other_names"
+msgid "worker_requires_other_names"
 msgstr "Worker requires other names."
 
-msgid "insuree.validation.worker_requires_last_name"
+msgid "worker_requires_last_name"
 msgstr "Worker requires last name."
+
+msgid "mutation.insuree.wrong_status"
+msgstr "Invalid insuree status."
+
+msgid "mutation.insuree.no_required_photo"
+msgstr "Insuree photo is required."
 
 msgid "validator_module_import_error"
 msgstr "Validator module import error."
@@ -114,3 +123,12 @@ msgstr "Family %(id)s does not exist"
 
 msgid "config.no_chfid"
 msgstr "No CHFID provided, yet the configuration is not active."
+
+msgid "{instance_name_str}_national_id_checksum_not_valid"
+msgstr "National ID checksum is not valid."
+
+msgid "{instance_name_str}_national_id_not_valid"
+msgstr "National ID is not valid."
+
+msgid "Le NIN est trop long pour générer un CHFID valide."
+msgstr "The NIN is too long to generate a valid CHFID."

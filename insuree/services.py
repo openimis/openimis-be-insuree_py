@@ -20,6 +20,40 @@ from core.models import filter_validity, resolved_id_reference
 
 logger = logging.getLogger(__name__)
 
+RELATION_HEAD_OF_FAMILY = 1
+RELATION_SPOUSE = 2
+
+
+def normalize_family_head_relationships(previous_head, new_head):
+    """Keep the head/spouse relationship codes consistent in Comores data.
+
+    Relationship 1 is reserved for the family head and 2 is the spouse.
+    When a spouse becomes the new head, the previous head becomes the spouse
+    instead of keeping the head relationship on a non-head member.
+    """
+    if not new_head:
+        return
+    new_relationship_id = new_head.relationship_id
+    new_head.relationship_id = RELATION_HEAD_OF_FAMILY
+    new_head.head = True
+
+    if not previous_head or previous_head.id == new_head.id:
+        return
+
+    previous_head.head = False
+
+    if (
+        new_relationship_id == RELATION_SPOUSE
+        or previous_head.relationship_id == RELATION_SPOUSE
+        or (
+            previous_head.relationship_id == RELATION_HEAD_OF_FAMILY
+            and new_relationship_id in (None, RELATION_HEAD_OF_FAMILY)
+        )
+    ):
+        previous_head.relationship_id = RELATION_SPOUSE
+    elif previous_head.relationship_id == RELATION_HEAD_OF_FAMILY:
+        previous_head.relationship_id = None
+
 
 def create_insuree_renewal_detail(policy_renewal):
     from core import datetime, datetimedelta
@@ -642,8 +676,15 @@ class FamilyService:
     def _update(self, existing_family, family, attachements_data):
         from core import datetime
         now = datetime.datetime.now()
+        previous_head = existing_family.head_insuree
         existing_family.save_history()
         family.id = existing_family.id
+        if previous_head and family.head_insuree and previous_head.id != family.head_insuree.id:
+            previous_head.save_history()
+            previous_head.head = False
+            normalize_family_head_relationships(previous_head, family.head_insuree)
+            previous_head.save()
+            family.head_insuree.save()
         family.save()
         FamilyAttachment.objects.filter(
             family_id=family.id
