@@ -485,7 +485,7 @@ class InsureeService:
             return {
                 'title': insuree.chf_id,
                 'list': [{
-                    'message': _("insuree.mutation.failed_to_remove_insuree") % {'chfid': insuree.chfid},
+                    'message': _("insuree.mutation.failed_to_remove_insuree") % {'chfid': insuree.chf_id},
                     'detail': insuree.uuid}]
             }
 
@@ -538,7 +538,7 @@ class InsureeService:
             return {
                 'title': insuree.chf_id,
                 'list': [{
-                    'message': _("insuree.mutation.failed_to_cancel_insuree_policies") % {'chfid': insuree.chfid},
+                    'message': _("insuree.mutation.failed_to_cancel_insuree_policies") % {'chfid': insuree.chf_id},
                     'detail': insuree.uuid}]
             }
 
@@ -643,7 +643,7 @@ class FamilyService:
             return {
                 'title': family.uuid,
                 'list': [{
-                    'message': _("insuree.mutation.failed_to_delete_family") % {'chfid': family.chfid},
+                    'message': _("insuree.mutation.failed_to_delete_family") % {'uuid': family.uuid},
                     'detail': family.uuid}]
             }
 
